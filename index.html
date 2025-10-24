@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Street Wise - Weather Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-image: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+      overflow: hidden;
+    }
+
+    .container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Floating Clouds Animation */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      animation: floatClouds linear infinite;
+      filter: blur(8px);
+    }
+
+    @keyframes floatClouds {
+      from { transform: translateX(-200px); opacity: 0.7; }
+      to { transform: translateX(120vw); opacity: 1; }
+    }
+
+    .cloud1 {
+      width: 120px;
+      height: 60px;
+      top: 20%;
+      left: -150px;
+      animation-duration: 45s;
+    }
+
+    .cloud2 {
+      width: 200px;
+      height: 90px;
+      top: 40%;
+      left: -200px;
+      animation-duration: 60s;
+    }
+
+    .cloud3 {
+      width: 150px;
+      height: 70px;
+      top: 70%;
+      left: -180px;
+      animation-duration: 50s;
+    }
+
+    /* Landing Page Animation */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fadeInUp {
+      animation: fadeInUp 1.2s ease-out;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+<div class="container p-4">
+
+  <!--  Floating Clouds -->
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+
+  <!-- LANDING PAGE -->
+  <div id="landing-page" class="page active text-center text-white space-y-6 animate-fadeInUp">
+    <h1 class="text-5xl sm:text-6xl font-extrabold drop-shadow-lg">Welcome to Street Wise Weather 🌤️</h1>
+    <p class="text-lg sm:text-xl font-medium opacity-90 max-w-md mx-auto">
+      Stay updated with live weather forecasts — anytime, anywhere.
+    </p>
+    <button id="get-started-btn"
+      class="bg-white text-blue-700 font-semibold px-8 py-3 rounded-xl shadow-xl hover:bg-blue-100 transition-transform transform hover:scale-105">
+      Get Started
+    </button>
+  </div>
+
+  <!-- AUTH PAGE -->
+  <div id="auth-page" class="page bg-white rounded-2xl shadow-xl p-8 max-w-sm w-full text-center transform transition-all duration-300">
+    <h1 id="auth-title" class="text-3xl font-extrabold text-gray-800 mb-6">Log In</h1>
+    <div id="auth-message" class="text-center font-medium my-4 hidden"></div>
+
+    <form id="auth-form" class="space-y-4">
+      <input type="email" id="auth-email" placeholder="Email" required
+             class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+      <input type="password" id="auth-password" placeholder="Password (min 4 chars)" required
+             class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+
+      <button type="submit" id="auth-submit-btn"
+              class="w-full bg-blue-600 text-white p-3 rounded-xl shadow-lg hover:bg-blue-700 transition-colors duration-200 font-semibold">
+        Log In
+      </button>
+    </form>
+
+    <p class="mt-4 text-sm text-gray-600">
+      <span id="auth-switch-text">Don't have an account?</span>
+      <button id="auth-switch-btn" class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">
+        Register
+      </button>
+    </p>
+  </div>
+
+  <!-- WEATHER DASHBOARD -->
+  <div id="weather-page" class="page bg-white rounded-2xl shadow-xl p-8 max-w-lg w-full text-center transform transition-all duration-300">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800">Weather Dashboard</h1>
+      <button id="logout-btn"
+              class="bg-red-500 text-white text-sm p-2 px-4 rounded-xl shadow-lg hover:bg-red-600 transition-colors duration-200">
+        Logout
+      </button>
+    </div>
+
+    <div class="flex items-center space-x-2 mb-6">
+      <input type="text" id="city-input" placeholder="Enter city name..."
+             class="flex-grow p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+      <button id="search-btn"
+              class="bg-blue-600 text-white p-3 rounded-xl shadow-lg hover:bg-blue-700 transition-colors duration-200">
+        Search
+      </button>
+    </div>
+
+    <div id="weather-display" class="hidden">
+      <div class="p-6 bg-gray-50 rounded-2xl shadow-inner">
+        <h2 id="city-name" class="text-2xl sm:text-3xl font-bold text-blue-700 mb-2"></h2>
+        <div class="flex items-center justify-center mb-4">
+          <img id="weather-icon" src="" alt="Weather icon" class="w-16 h-16 mr-2">
+          <p id="description" class="text-gray-600 text-lg capitalize"></p>
+        </div>
+        <p id="temperature" class="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-2"></p>
+        <p id="humidity" class="text-gray-500 text-sm"></p>
+        <p id="wind-speed" class="text-gray-500 text-sm"></p>
+      </div>
+    </div>
+
+    <div id="message" class="text-center text-red-500 font-medium my-4 hidden"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const apiKey = "5e9b439adae7532d73a11bd5804db850"; 
+
+  // Pages
+  const landingPage = document.getElementById('landing-page');
+  const authPage = document.getElementById('auth-page');
+  const weatherPage = document.getElementById('weather-page');
+
+  // Landing page elements
+  const getStartedBtn = document.getElementById('get-started-btn');
+
+  // Auth page elements
+  const authForm = document.getElementById('auth-form');
+  const authTitle = document.getElementById('auth-title');
+  const authEmail = document.getElementById('auth-email');
+  const authPassword = document.getElementById('auth-password');
+  const authMessageDiv = document.getElementById('auth-message');
+  const authSwitchBtn = document.getElementById('auth-switch-btn');
+  const authSwitchText = document.getElementById('auth-switch-text');
+
+  // Weather page elements
+  const logoutBtn = document.getElementById('logout-btn');
+  const cityInput = document.getElementById('city-input');
+  const searchBtn = document.getElementById('search-btn');
+  const weatherDisplay = document.getElementById('weather-display');
+  const messageDiv = document.getElementById('message');
+  const cityNameEl = document.getElementById('city-name');
+  const weatherIconEl = document.getElementById('weather-icon');
+  const descriptionEl = document.getElementById('description');
+  const temperatureEl = document.getElementById('temperature');
+  const humidityEl = document.getElementById('humidity');
+  const windSpeedEl = document.getElementById('wind-speed');
+
+  let isRegisterMode = false;
+
+  // Page navigation functions
+  const showPage = (page) => {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    page.classList.add('active');
+  };
+
+  const goToLanding = () => showPage(landingPage);
+  const goToAuth = () => showPage(authPage);
+  const goToWeather = () => {
+    showPage(weatherPage);
+    checkInitialLoad();
+  };
+
+  // Auth functions
+  const getAccounts = () => {
+    const accounts = localStorage.getItem('userAccounts');
+    return accounts ? JSON.parse(accounts) : {};
+  };
+
+  const showAuthMessage = (msg, isError = false) => {
+    authMessageDiv.textContent = msg;
+    authMessageDiv.className = `text-center font-medium my-4 ${isError ? 'text-red-500' : 'text-green-500'}`;
+    authMessageDiv.classList.remove('hidden');
+  };
+
+  const hideAuthMessage = () => authMessageDiv.classList.add('hidden');
+
+  const toggleAuthMode = () => {
+    isRegisterMode = !isRegisterMode;
+    authForm.reset();
+    hideAuthMessage();
+    if (isRegisterMode) {
+      authTitle.textContent = 'Register Account';
+      authForm.querySelector('button[type="submit"]').textContent = 'Register';
+      authSwitchText.textContent = 'Already have an account?';
+      authSwitchBtn.textContent = 'Log In';
+    } else {
+      authTitle.textContent = 'Log In';
+      authForm.querySelector('button[type="submit"]').textContent = 'Log In';
+      authSwitchText.textContent = "Don't have an account?";
+      authSwitchBtn.textContent = 'Register';
+    }
+  };
+
+  const handleAuthSubmit = (e) => {
+    e.preventDefault();
+    hideAuthMessage();
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value.trim();
+    const accounts = getAccounts();
+
+    if (!email || !password || password.length < 4) {
+      showAuthMessage('Please enter a valid email and a password of at least 4 characters.', true);
+      return;
+    }
+
+    if (isRegisterMode) {
+      if (accounts[email]) {
+        showAuthMessage('This email is already registered.', true);
+        return;
+      }
+      accounts[email] = { email, password };
+      localStorage.setItem('userAccounts', JSON.stringify(accounts));
+      showAuthMessage('Registration successful! Logging you in...', false);
+      setTimeout(() => {
+        localStorage.setItem('isAuthenticated', 'true');
+        goToWeather();
+      }, 1000);
+    } else {
+      if (!accounts[email] || accounts[email].password !== password) {
+        showAuthMessage('Invalid email or password.', true);
+        return;
+      }
+      showAuthMessage('Login successful!', false);
+      setTimeout(() => {
+        localStorage.setItem('isAuthenticated', 'true');
+        goToWeather();
+      }, 500);
+    }
+  };
+
+  // Weather functions
+  const showMessage = (msg, isError = false) => {
+    messageDiv.textContent = msg;
+    messageDiv.className = `text-center font-medium my-4 ${isError ? 'text-red-500' : 'text-green-500'}`;
+    messageDiv.classList.remove('hidden');
+  };
+
+  const hideMessage = () => messageDiv.classList.add('hidden');
+
+  const displayWeather = (data) => {
+    hideMessage();
+    if (!data.weather || data.weather.length === 0) {
+      showMessage('No weather data found for this location.', true);
+      weatherDisplay.classList.add('hidden');
+      return;
+    }
+
+    cityNameEl.textContent = data.name;
+    const iconCode = data.weather[0].icon;
+    weatherIconEl.src = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+    descriptionEl.textContent = data.weather[0].description;
+    temperatureEl.textContent = `${Math.round(data.main.temp)}°C`;
+    humidityEl.textContent = `Humidity: ${data.main.humidity}%`;
+    windSpeedEl.textContent = `Wind: ${data.wind.speed} m/s`;
+
+    weatherDisplay.classList.remove('hidden');
+  };
+
+  const fetchWeatherData = async (city, isGeolocation = false, lat = null, lon = null) => {
+    if (city === '' && !isGeolocation) return;
+    hideMessage();
+    weatherDisplay.classList.add('hidden');
+    showMessage('Loading...');
+
+    let apiUrl;
+    if (isGeolocation) {
+      apiUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+    } else {
+      apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+    }
+
+    try {
+      const response = await fetch(apiUrl);
+      const data = await response.json();
+
+      if (response.ok) displayWeather(data);
+      else showMessage(data.message || 'Error fetching weather data.', true);
+    } catch {
+      showMessage('Network error or connection failed.', true);
+    }
+  };
+
+  const checkInitialLoad = () => {
+    if (navigator.geolocation) {
+      showMessage('Checking for your location...');
+      navigator.geolocation.getCurrentPosition(position => {
+        fetchWeatherData(null, true, position.coords.latitude, position.coords.longitude);
+      }, () => showMessage('Location permission denied. Enter a city name to continue.'));
+    } else showMessage('Geolocation is not supported by your browser.');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('isAuthenticated');
+    authForm.reset();
+    weatherDisplay.classList.add('hidden');
+    hideMessage();
+    goToLanding();
+  };
+
+  // Event listeners
+  getStartedBtn.addEventListener('click', goToAuth);
+  authSwitchBtn.addEventListener('click', toggleAuthMode);
+  authForm.addEventListener('submit', handleAuthSubmit);
+  logoutBtn.addEventListener('click', handleLogout);
+  searchBtn.addEventListener('click', () => fetchWeatherData(cityInput.value.trim()));
+  cityInput.addEventListener('keypress', (e) => { 
+    if (e.key === 'Enter') fetchWeatherData(cityInput.value.trim()); 
+  });
+
+  // Checking initial authentication state
+  if (localStorage.getItem('isAuthenticated') === 'true') {
+    goToWeather();
+  } else {
+    goToLanding();
+  }
+});
+</script>
+
+</body>
+</html>
